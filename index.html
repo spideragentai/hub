@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Z-A Network | Panel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="h-screen overflow-hidden flex">
+
+  <!-- Login Screen -->
+  <div id="login-screen" class="fixed inset-0 bg-[#05050a] flex items-center justify-center z-[999]">
+    <div class="glass-strong rounded-3xl p-12 w-full max-w-md text-center glow-border">
+      <svg width="64" height="64" viewBox="0 0 100 100" fill="none" class="mx-auto mb-6">
+        <path d="M20 20H80L30 80H80" stroke="url(#grad)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+        <defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#a855f7"/></linearGradient></defs>
+      </svg>
+      <h1 class="text-2xl font-extrabold mb-8">Z-A <span class="text-indigo-400">Network</span></h1>
+      <input type="text" id="login-user" placeholder="Username" class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 mb-4 text-white outline-none focus:border-indigo-500 transition">
+      <input type="password" id="login-pass" placeholder="Password" class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 mb-6 text-white outline-none focus:border-indigo-500 transition">
+      <button onclick="login()" class="btn-glow w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-3 rounded-xl transition">Sign In</button>
+      <p id="login-err" class="text-red-400 mt-4 text-sm hidden"></p>
+    </div>
+  </div>
+
+  <!-- App -->
+  <div id="app" class="hidden w-full h-full flex">
+    <aside class="w-[260px] glass-strong border-r border-white/5 flex flex-col transition-all duration-300" id="sidebar">
+      <div class="p-6 flex items-center gap-3 border-b border-white/5">
+        <svg width="28" height="28" viewBox="0 0 100 100" fill="none"><path d="M20 20H80L30 80H80" stroke="#6366f1" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="text-lg font-bold">Z-A <span class="text-indigo-400">Network</span></span>
+      </div>
+      <nav class="p-4 flex flex-col gap-1.5 flex-1">
+        <div class="nav-item active flex items-center gap-3 px-4 py-3 rounded-xl cursor-pointer text-slate-400 font-medium transition hover:bg-white/5" onclick="nav('dashboard', this)">📊 Dashboard</div>
+        <div class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl cursor-pointer text-slate-400 font-medium transition hover:bg-white/5" onclick="nav('attack', this)">⚡ Attack Control</div>
+        <div class="nav-item admin-only hidden flex items-center gap-3 px-4 py-3 rounded-xl cursor-pointer text-slate-400 font-medium transition hover:bg-white/5" onclick="nav('servers', this)">📡 Zombie Network</div>
+        <div class="nav-item admin-only hidden flex items-center gap-3 px-4 py-3 rounded-xl cursor-pointer text-slate-400 font-medium transition hover:bg-white/5" onclick="nav('proxies', this)">🌐 Proxy Manager</div>
+        <div class="nav-item admin-only hidden flex items-center gap-3 px-4 py-3 rounded-xl cursor-pointer text-slate-400 font-medium transition hover:bg-white/5" onclick="nav('users', this)">👥 Users</div>
+        <div class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl cursor-pointer text-slate-400 font-medium transition hover:bg-white/5" onclick="nav('history', this)">📜 History</div>
+      </nav>
+    </aside>
+
+    <main class="flex-1 flex flex-col overflow-hidden">
+      <header class="h-[70px] glass-strong border-b border-white/5 flex items-center justify-between px-6">
+        <button onclick="document.getElementById('sidebar').classList.toggle('!w-0');document.getElementById('sidebar').classList.toggle('overflow-hidden')" class="text-2xl text-slate-400 hover:text-white transition">☰</button>
+        <div class="flex items-center gap-4">
+          <span id="top-username" class="font-semibold"></span>
+          <span id="top-role" class="text-xs font-bold uppercase bg-indigo-500/15 text-indigo-400 px-3 py-1 rounded-full"></span>
+          <button onclick="logout()" class="bg-red-600 hover:bg-red-500 text-white text-sm font-semibold px-4 py-2 rounded-lg transition">Logout</button>
+        </div>
+      </header>
+
+      <div class="flex-1 overflow-y-auto p-8">
+        <!-- Dashboard -->
+        <div id="page-dashboard" class="content fade-in">
+          <h2 class="text-2xl font-bold mb-6">Network Overview</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="glass rounded-2xl p-6 stat-card"><p class="text-sm text-slate-400 mb-2">Total Zombies</p><p class="text-3xl font-bold" id="s-total">0</p></div>
+            <div class="glass rounded-2xl p-6 stat-card"><p class="text-sm text-slate-400 mb-2">Online</p><p class="text-3xl font-bold text-emerald-400" id="s-online">0</p></div>
+            <div class="glass rounded-2xl p-6 stat-card"><p class="text-sm text-slate-400 mb-2">Busy</p><p class="text-3xl font-bold text-amber-400" id="s-busy">0</p></div>
+            <div class="glass rounded-2xl p-6 stat-card"><p class="text-sm text-slate-400 mb-2">Free</p><p class="text-3xl font-bold text-emerald-400" id="s-free">0</p></div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="glass rounded-2xl p-6">
+              <h3 class="font-bold mb-4">Your Limits</h3>
+              <p class="text-slate-400 mb-2">Max Duration: <strong class="text-white" id="lim-dur"></strong></p>
+              <p class="text-slate-400">Max Zombies: <strong class="text-white" id="lim-zombie"></strong></p>
+            </div>
+            <div class="glass rounded-2xl p-6">
+              <h3 class="font-bold mb-4">Proxy Pool</h3>
+              <p class="text-slate-400 mb-2">Total Proxies: <strong class="text-indigo-400" id="s-proxies"></strong></p>
+              <p class="text-slate-400 text-sm">Last Updated: <span id="proxy-updated"></span></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Attack Panel -->
+        <div id="page-attack" class="content hidden fade-in">
+          <h2 class="text-2xl font-bold mb-6">Attack Control</h2>
+          <div class="glass rounded-2xl p-8 max-w-xl">
+            <div class="mb-5">
+              <label class="block text-sm text-slate-400 mb-2 font-medium">Attack Method</label>
+              <select id="atk-method" class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-white outline-none focus:border-indigo-500 transition">
+                <option value="arvancloud">ArvanCloud (L7 + JS Bypass)</option>
+                <option value="crush">C-Rush (H1 + H2 Mixed)</option>
+                <option value="pvhttp">PV-HTTP (JA3 Evasion)</option>
+              </select>
+            </div>
+            <div class="mb-5">
+              <label class="block text-sm text-slate-400 mb-2 font-medium">Target URL / IP</label>
+              <input type="text" id="atk-target" placeholder="https://example.com" class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-white outline-none focus:border-indigo-500 transition">
+            </div>
+            <div class="grid grid-cols-2 gap-4 mb-5">
+              <div><label class="block text-sm text-slate-400 mb-2 font-medium">Threads</label><input type="number" id="atk-threads" value="16" class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-white outline-none focus:border-indigo-500 transition"></div>
+              <div><label class="block text-sm text-slate-400 mb-2 font-medium">Rate</label><input type="number" id="atk-rate" value="90" class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-white outline-none focus:border-indigo-500 transition"></div>
+            </div>
+            <div class="mb-5"><label class="block text-sm text-slate-400 mb-2 font-medium">Duration (Seconds)</label><input type="number" id="atk-duration" value="60" class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-white outline-none focus:border-indigo-500 transition"></div>
+            <div class="mb-6">
+              <label class="flex justify-between text-sm text-slate-400 mb-2 font-medium"><span>Zombies to Use</span><span id="zombie-avail" class="text-emerald-400">0 free</span></label>
+              <input type="number" id="atk-zombies" value="1" min="1" class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-white outline-none focus:border-indigo-500 transition">
+            </div>
+            <button onclick="startAttack(this)" class="btn-glow w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-3 rounded-xl transition">🚀 Launch Attack</button>
+            <div id="atk-result" class="mt-5 text-sm"></div>
+          </div>
+        </div>
+
+        <!-- Zombie Network -->
+        <div id="page-servers" class="content hidden fade-in">
+          <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-bold">Zombie Network</h2>
+            <button onclick="document.getElementById('modal-server').classList.add('!flex')" class="btn-glow bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-5 py-2.5 rounded-xl transition">+ Add Zombie</button>
+          </div>
+          <div class="glass rounded-2xl overflow-hidden">
+            <table class="w-full text-left">
+              <thead class="bg-white/5"><tr><th class="px-6 py-4 text-xs font-bold uppercase text-slate-400">Name</th><th class="px-6 py-4 text-xs font-bold uppercase text-slate-400">IP</th><th class="px-6 py-4 text-xs font-bold uppercase text-slate-400">Port</th><th class="px-6 py-4 text-xs font-bold uppercase text-slate-400">Status</th><th class="px-6 py-4 text-xs font-bold uppercase text-slate-400">Usage</th><th class="px-6 py-4 text-xs font-bold uppercase text-slate-400">Actions</th></tr></thead>
+              <tbody id="servers-table"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Proxy Manager -->
+        <div id="page-proxies" class="content hidden fade-in">
+          <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-bold">Proxy Manager</h2>
+            <div class="flex gap-3">
+              <button onclick="scrapeProxies(this)" class="btn-glow bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-5 py-2.5 rounded-xl transition">🌐 Scrape Live Proxies</button>
+              <button onclick="document.getElementById('modal-proxy').classList.add('!flex')" class="bg-white/10 hover:bg-white/20 text-white font-semibold px-5 py-2.5 rounded-xl transition">+ Add Proxy</button>
+            </div>
+          </div>
+          <div class="glass rounded-2xl p-6 mb-6">
+            <div class="flex justify-between items-center">
+              <div><p class="text-slate-400 text-sm">Total Proxies</p><p class="text-3xl font-bold text-indigo-400" id="proxy-count">0</p></div>
+              <div class="text-right"><p class="text-slate-400 text-sm">Last Updated</p><p class="text-sm font-medium" id="proxy-last-update">Never</p></div>
+            </div>
+          </div>
+          <div class="glass rounded-2xl overflow-hidden max-h-[500px] overflow-y-auto">
+            <table class="w-full text-left">
+              <thead class="bg-white/5 sticky top-0"><tr><th class="px-6 py-4 text-xs font-bold uppercase text-slate-400">Proxy (IP:PORT)</th><th class="px-6 py-4 text-xs font-bold uppercase text-slate-400">Actions</th></tr></thead>
+              <tbody id="proxy-table"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Users -->
+        <div id="page-users" class="content hidden fade-in">
+          <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-bold">User Management</h2>
+            <button onclick="document.getElementById('modal-user').classList.add('!flex')" class="btn-glow bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-5 py-2.5 rounded-xl transition">+ Create User</button>
+          </div>
+          <div class="glass rounded-2xl overflow-hidden">
+            <table class="w-full text-left">
+              <thead class="bg-white/5"><tr><th class="px-6 py-4 text-xs font-bold uppercase text-slate-400">Username</th><th class="px-6 py-4 text-xs font-bold uppercase text-slate-400">Role</th><th class="px-6 py-4 text-xs font-bold uppercase text-slate-400">Max Duration</th><th class="px-6 py-4 text-xs font-bold uppercase text-slate-400">Max Zombies</th><th class="px-6 py-4 text-xs font-bold uppercase text-slate-400">Actions</th></tr></thead>
+              <tbody id="users-table"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- History -->
+        <div id="page-history" class="content hidden fade-in">
+          <h2 class="text-2xl font-bold mb-6">Attack History</h2>
+          <div class="glass rounded-2xl overflow-hidden">
+            <table class="w-full text-left">
+              <thead class="bg-white/5"><tr><th class="px-6 py-4 text-xs font-bold uppercase text-slate-400">User</th><th class="px-6 py-4 text-xs font-bold uppercase text-slate-400">Method</th><th class="px-6 py-4 text-xs font-bold uppercase text-slate-400">Target</th><th class="px-6 py-4 text-xs font-bold uppercase text-slate-400">Zombies</th><th class="px-6 py-4 text-xs font-bold uppercase text-slate-400">Time</th></tr></thead>
+              <tbody id="history-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modals (Server, User, Proxy) -->
+  <div id="modal-server" class="hidden fixed inset-0 bg-black/80 backdrop-blur-md items-center justify-center z-[1000]">
+    <div class="glass-strong rounded-2xl p-8 w-full max-w-md glow-border">
+      <h3 class="text-xl font-bold mb-6">Add Zombie Node</h3>
+      <input type="text" id="srv-name" placeholder="Name" class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 mb-3 text-white outline-none">
+      <input type="text" id="srv-host" placeholder="IP Address" class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 mb-3 text-white outline-none">
+      <input type="number" id="srv-port" value="22" placeholder="Port" class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 mb-3 text-white outline-none">
+      <input type="text" id="srv-user" value="root" placeholder="Username" class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 mb-3 text-white outline-none">
+      <input type="password" id="srv-pass" placeholder="Password" class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 mb-6 text-white outline-none">
+      <div class="flex gap-3"><button onclick="addServer()" class="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-3 rounded-xl transition">Save</button><button onclick="document.getElementById('modal-server').classList.remove('!flex')" class="flex-1 bg-red-600 hover:bg-red-500 text-white font-semibold py-3 rounded-xl transition">Cancel</button></div>
+    </div>
+  </div>
+
+  <div id="modal-user" class="hidden fixed inset-0 bg-black/80 backdrop-blur-md items-center justify-center z-[1000]">
+    <div class="glass-strong rounded-2xl p-8 w-full max-w-md glow-border">
+      <h3 class="text-xl font-bold mb-6">Create User</h3>
+      <input type="text" id="usr-name" placeholder="Username" class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 mb-3 text-white outline-none">
+      <input type="password" id="usr-pass" placeholder="Password" class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 mb-3 text-white outline-none">
+      <select id="usr-role" class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 mb-3 text-white outline-none"><option value="user">User</option><option value="admin">Admin</option></select>
+      <input type="number" id="usr-maxdur" value="120" placeholder="Max Duration (s)" class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 mb-3 text-white outline-none">
+      <input type="number" id="usr-maxzombie" value="1" placeholder="Max Zombies" class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 mb-6 text-white outline-none">
+      <div class="flex gap-3"><button onclick="addUser()" class="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-3 rounded-xl transition">Create</button><button onclick="document.getElementById('modal-user').classList.remove('!flex')" class="flex-1 bg-red-600 hover:bg-red-500 text-white font-semibold py-3 rounded-xl transition">Cancel</button></div>
+    </div>
+  </div>
+
+  <div id="modal-proxy" class="hidden fixed inset-0 bg-black/80 backdrop-blur-md items-center justify-center z-[1000]">
+    <div class="glass-strong rounded-2xl p-8 w-full max-w-md glow-border">
+      <h3 class="text-xl font-bold mb-6">Add Proxy</h3>
+      <input type="text" id="proxy-input" placeholder="IP:PORT" class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 mb-6 text-white outline-none">
+      <div class="flex gap-3"><button onclick="addProxy()" class="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-3 rounded-xl transition">Save</button><button onclick="document.getElementById('modal-proxy').classList.remove('!flex')" class="flex-1 bg-red-600 hover:bg-red-500 text-white font-semibold py-3 rounded-xl transition">Cancel</button></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
